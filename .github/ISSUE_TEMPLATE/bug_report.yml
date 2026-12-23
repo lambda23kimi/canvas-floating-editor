@@ -1,0 +1,95 @@
+name: Bug report
+description: Report a problem with Canvas Floating Editor
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please fill in the versions and platform below —
+        most Canvas issues depend on them, and it saves a round of questions.
+  - type: input
+    id: obsidian-version
+    attributes:
+      label: Obsidian version
+      description: Settings → About → Version (for example 1.16.2). Please also mention if the native interface is on (mobile).
+      placeholder: "1.16.2"
+    validations:
+      required: true
+  - type: input
+    id: plugin-version
+    attributes:
+      label: Plugin version
+      description: Settings → Community plugins → Canvas Floating Editor (for example 1.0.1).
+      placeholder: "1.0.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Desktop — macOS
+        - Desktop — Windows
+        - Desktop — Linux
+        - iOS
+        - Android
+    validations:
+      required: true
+  - type: dropdown
+    id: node-type
+    attributes:
+      label: Node type
+      description: Which kind of canvas node were you editing?
+      options:
+        - Text
+        - Markdown note
+        - Canvas file
+        - Base file
+        - Image / PDF / audio / video
+        - Link
+        - Group
+        - Not node-specific
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What did you do, step by step? A minimal .canvas file that triggers the issue helps a lot.
+      placeholder: |
+        1. Open a canvas with a Markdown note node
+        2. Select the node and click "Floating edit"
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What actually happened?
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots / screen recording
+      description: Drag images or a short recording here. For mobile layout issues this is especially helpful.
+  - type: textarea
+    id: console-errors
+    attributes:
+      label: Console errors
+      description: On desktop, open the developer console with Ctrl+Shift+I (Cmd+Option+I on macOS) and paste any red errors that appear when the issue happens.
+      render: text
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Anything else — theme, other plugins enabled, vault size, whether it happens in a fresh vault, etc.
