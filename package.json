@@ -1,6 +1,6 @@
 {
 	"name": "obsidian-canvas-floating-editor",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"description": "Edit text, file, link and group canvas nodes in a floating native editor, opened from the node toolbar or context menu.",
 	"main": "main.js",
 	"type": "module",

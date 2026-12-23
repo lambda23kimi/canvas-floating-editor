@@ -405,8 +405,10 @@ body.is-mobile .cfe-mobile-modal .cfe-editor-container .view-header {
 }
 
 /* If the embedded view exposes no actions (native-interface builds may
-   render them outside the DOM), the empty toolbar row is blank space. */
-.cfe-mobile-modal .cfe-editor-container .view-header:not(:has(.view-action)) {
+   render them outside the DOM), the empty toolbar row is blank space.
+   main.ts detects that after mount and sets .cfe-no-view-actions (a
+   parent selector here was flagged by the official plugin review). */
+.cfe-mobile-modal.cfe-no-view-actions .cfe-editor-container .view-header {
 	display: none;
 }
 
@@ -531,7 +533,9 @@ body.cfe-mobile .cfe-swatch {
 
 /* ─── Phone: bottom sheet ─────────────────────────────────────────────────── */
 
-.modal-container:has(> .cfe-phone-modal) {
+/* Container state classes are set by main.ts (no parent selectors, per the
+   official plugin review's CSS lint). */
+.modal-container.cfe-container-phone {
 	align-items: flex-end;
 	justify-content: center;
 	padding: 0;
@@ -652,7 +656,7 @@ body.cfe-mobile .cfe-swatch {
    by the keyboard inset. Transform-only, so following the keyboard
    animation triggers no layout. */
 
-.modal-container:has(> .cfe-mobile-form) {
+.modal-container.cfe-container-form {
 	align-items: center;
 	justify-content: center;
 	padding: 0;
@@ -722,7 +726,7 @@ body.cfe-mobile .cfe-swatch {
 /* A theme may add backdrop blur to the modal dim layer; full-screen
    backdrop-filter over the canvas is one of the most expensive things
    iOS WKWebView can composite during an animation. Keep the plain dim. */
-body.cfe-mobile .modal-container:has(> .cfe-mobile-modal) .modal-bg {
+body.cfe-mobile .modal-container.cfe-container-mobile .modal-bg {
 	backdrop-filter: none;
 	-webkit-backdrop-filter: none;
 }

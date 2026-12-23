@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- Addressed the Obsidian community directory review feedback: removed all CSS `:has()` selectors from `styles.css` (mobile sheet/form container alignment, backdrop-blur suppression, and the empty embedded-view toolbar row now use state classes set from TypeScript, with identical appearance and behaviour), and release assets now carry GitHub artifact attestations (build provenance for `main.js`, `manifest.json`, and `styles.css`).
+
 ## 1.0.1
 
 - Documentation and metadata fixes: LICENSE is now the unmodified GPL-3.0 text so GitHub detects the license correctly (copyright notice moved to the README), the manifest gained an `authorUrl`, the READMEs give the concrete BRAT repository address, and CONTRIBUTING now describes the i18n workflow (UI strings follow the Obsidian app language with English as default/fallback).

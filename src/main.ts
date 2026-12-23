@@ -894,6 +894,8 @@ class FloatingEditorModal extends Modal {
 	viewportRaf: number | null = null;
 	/** Last style attribute written, to skip no-op style writes. */
 	lastStyleAttr = '';
+	/** The .modal-container wrapping this modal (state classes for CSS). */
+	modalContainerEl: HTMLElement | null = null;
 
 	constructor(app: App, plugin: CanvasFloatingEditorPlugin, ctx: CanvasContext, nodeEl: HTMLElement | null) {
 		super(app);
@@ -953,6 +955,18 @@ class FloatingEditorModal extends Modal {
 			this.modalEl.addClass('cfe-mobile-form');
 			this.cancelNativeSlideIn();
 		}
+		// Mirror the modal's mobile shape onto its .modal-container so
+		// styles.css can align the container (bottom sheet vs centred
+		// card) and drop backdrop blur with plain class selectors.
+		// The CSS parent-selector equivalents were flagged by the official
+		// plugin review for their style-invalidation cost.
+		const container = this.modalEl.parentElement;
+		if (container?.hasClass('modal-container')) {
+			this.modalContainerEl = container;
+			if (this.modalEl.hasClass('cfe-mobile-modal')) container.addClass('cfe-container-mobile');
+			if (this.modalEl.hasClass('cfe-phone-modal')) container.addClass('cfe-container-phone');
+			if (this.modalEl.hasClass('cfe-mobile-form')) container.addClass('cfe-container-form');
+		}
 		this.setTitle(this.titleForNode());
 		this.addFullscreenButton();
 		if (Platform.isMobile && (this.nodeType === 'text' || this.nodeType === 'file')) {
@@ -1009,6 +1023,29 @@ class FloatingEditorModal extends Modal {
 			if (this.closed) return;
 		}
 		await this.mountContent(contentEl);
+		this.syncViewHeaderState();
+		// Some native views render their header actions a beat after the
+		// view itself mounts; re-check so the empty-row collapse below
+		// never hides actions that arrive late.
+		for (const delay of [350, 1200]) {
+			this.ownerWin.setTimeout(() => {
+				if (!this.closed) this.syncViewHeaderState();
+			}, delay);
+		}
+	}
+
+	/**
+	 * On mobile the embedded view's header row only carries the action
+	 * pill (mode switch etc.). If the view exposes no actions (native-
+	 * interface builds may render them outside the DOM), the empty row
+	 * is blank space, so collapse it via a state class — the CSS
+	 * parent-selector equivalent was flagged by the official plugin review.
+	 */
+	syncViewHeaderState() {
+		if (!Platform.isMobile) return;
+		const header = this.modalEl.querySelector('.cfe-editor-container .view-header');
+		if (!header) return;
+		this.modalEl.toggleClass('cfe-no-view-actions', !header.querySelector('.view-action'));
 	}
 
 	/**
@@ -1201,6 +1238,12 @@ class FloatingEditorModal extends Modal {
 	onClose() {
 		this.closed = true;
 		this.ownerDoc.body.removeClass('cfe-modal-open');
+		this.modalContainerEl?.removeClasses([
+			'cfe-container-mobile',
+			'cfe-container-phone',
+			'cfe-container-form',
+		]);
+		this.modalContainerEl = null;
 		if (this.viewportHandler) {
 			this.ownerWin.visualViewport?.removeEventListener('resize', this.viewportHandler);
 			this.ownerWin.visualViewport?.removeEventListener('scroll', this.viewportHandler);
