@@ -64,10 +64,6 @@
 
 设置 → 第三方插件 → 浏览 → 搜索 "Canvas Floating Editor" → 安装 → 启用。
 
-### BRAT
-
-可以在 [BRAT](https://github.com/TfTHacker/obsidian42-brat) 里添加 `https://github.com/lambda23kimi/canvas-floating-editor` 来装预发布版本。
-
 ### 手动安装
 
 1. 从最新 Release 下载 `main.js`、`manifest.json`、`styles.css`。

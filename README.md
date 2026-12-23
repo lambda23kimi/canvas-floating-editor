@@ -66,10 +66,6 @@ The plugin runs entirely locally: no network requests, no telemetry, no account,
 
 Settings → Community plugins → Browse → search "Canvas Floating Editor" → Install → Enable.
 
-### BRAT
-
-You can add `https://github.com/lambda23kimi/canvas-floating-editor` in [BRAT](https://github.com/TfTHacker/obsidian42-brat) to install pre-release versions.
-
 ### Manual installation
 
 1. Download `main.js`, `manifest.json` and `styles.css` from the latest release.

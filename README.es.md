@@ -64,10 +64,6 @@ El complemento se ejecuta del todo en local: sin conexiones de red, sin telemetr
 
 Ajustes → Complementos comunitarios → Explorar → busca "Canvas Floating Editor" → Instalar → Activar.
 
-### BRAT
-
-Puedes añadir `https://github.com/lambda23kimi/canvas-floating-editor` en [BRAT](https://github.com/TfTHacker/obsidian42-brat) para instalar versiones preliminares.
-
 ### Instalación manual
 
 1. Descarga `main.js`, `manifest.json` y `styles.css` de la última versión (Release).

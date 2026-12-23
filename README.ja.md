@@ -64,10 +64,6 @@
 
 設定 → コミュニティプラグイン → 閲覧 → "Canvas Floating Editor" を検索 → インストール → 有効化。
 
-### BRAT
-
-[BRAT](https://github.com/TfTHacker/obsidian42-brat) に `https://github.com/lambda23kimi/canvas-floating-editor` を追加すると、プレリリース版をインストールできます。
-
 ### 手動インストール
 
 1. 最新のリリースから `main.js`、`manifest.json`、`styles.css` をダウンロードします。
