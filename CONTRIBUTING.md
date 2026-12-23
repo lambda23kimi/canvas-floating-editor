@@ -14,7 +14,7 @@ npm run dev     # esbuild watch; point a test vault's plugin folder at this repo
 - `npm run build` passes (type-check + production bundle)
 - `npm run lint` reports 0 errors and 0 warnings (official obsidianmd rules)
 - `npm test` passes
-- UI text is English and sentence case; CSS classes use the `cfe-` prefix
+- UI text goes through `src/i18n.ts` and follows the Obsidian app language (English is the default/fallback, sentence case); new strings need all 10 languages. CSS classes use the `cfe-` prefix
 - Canvas runtime access stays defensive (optional chaining, try/catch) with a file-level fallback, since the Canvas API is not public yet
 - `main.js` and `data.json` are build/runtime artifacts and are never committed
 

@@ -66,7 +66,7 @@
 
 ### BRAT
 
-可以在 [BRAT](https://github.com/TfTHacker/obsidian42-brat) 裡加入發布儲存庫的 GitHub 位址來安裝預先發布版本。
+可以在 [BRAT](https://github.com/TfTHacker/obsidian42-brat) 裡加入 `https://github.com/lambda23kimi/canvas-floating-editor` 來安裝預先發布版本。
 
 ### 手動安裝
 
@@ -86,4 +86,4 @@ npm test        # node-data 輔助函式的單元測試
 
 ## 授權
 
-GPL-3.0-only，全文見 [LICENSE](LICENSE)。
+Copyright (C) 2026 lambda23kimi。GPL-3.0-only，全文見 [LICENSE](LICENSE)。

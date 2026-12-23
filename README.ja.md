@@ -66,7 +66,7 @@
 
 ### BRAT
 
-[BRAT](https://github.com/TfTHacker/obsidian42-brat) にリリース用リポジトリの GitHub アドレスを追加すると、プレリリース版をインストールできます。
+[BRAT](https://github.com/TfTHacker/obsidian42-brat) に `https://github.com/lambda23kimi/canvas-floating-editor` を追加すると、プレリリース版をインストールできます。
 
 ### 手動インストール
 
@@ -86,4 +86,4 @@ npm test        # node-data ヘルパーのユニットテスト
 
 ## ライセンス
 
-GPL-3.0-only。全文は [LICENSE](LICENSE) を参照してください。
+Copyright (C) 2026 lambda23kimi。GPL-3.0-only。全文は [LICENSE](LICENSE) を参照してください。

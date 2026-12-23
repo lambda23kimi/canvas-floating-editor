@@ -66,7 +66,7 @@ Cuando esté publicado: Ajustes → Complementos comunitarios → Explorar → b
 
 ### BRAT
 
-Puedes añadir la dirección de GitHub del repositorio de publicación en [BRAT](https://github.com/TfTHacker/obsidian42-brat) para instalar versiones preliminares.
+Puedes añadir `https://github.com/lambda23kimi/canvas-floating-editor` en [BRAT](https://github.com/TfTHacker/obsidian42-brat) para instalar versiones preliminares.
 
 ### Instalación manual
 
@@ -86,4 +86,4 @@ npm test        # pruebas unitarias de los ayudantes de node-data
 
 ## Licencia
 
-GPL-3.0-only. Texto completo en [LICENSE](LICENSE).
+Copyright (C) 2026 lambda23kimi. GPL-3.0-only. Texto completo en [LICENSE](LICENSE).

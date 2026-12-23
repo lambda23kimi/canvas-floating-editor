@@ -68,7 +68,7 @@ Once listed: Settings → Community plugins → Browse → search "Canvas Floati
 
 ### BRAT
 
-You can add the release repository's GitHub address in [BRAT](https://github.com/TfTHacker/obsidian42-brat) to install pre-release versions.
+You can add `https://github.com/lambda23kimi/canvas-floating-editor` in [BRAT](https://github.com/TfTHacker/obsidian42-brat) to install pre-release versions.
 
 ### Manual installation
 
@@ -88,4 +88,4 @@ npm test        # unit tests for the node-data helpers
 
 ## License
 
-GPL-3.0-only. See [LICENSE](LICENSE) for the full text.
+Copyright (C) 2026 lambda23kimi. GPL-3.0-only. See [LICENSE](LICENSE) for the full text.

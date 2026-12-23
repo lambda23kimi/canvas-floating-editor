@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Documentation and metadata fixes: LICENSE is now the unmodified GPL-3.0 text so GitHub detects the license correctly (copyright notice moved to the README), the manifest gained an `authorUrl`, the READMEs give the concrete BRAT repository address, and CONTRIBUTING now describes the i18n workflow (UI strings follow the Obsidian app language with English as default/fallback).
+
 ## 1.0.0
 
 - File nodes now open in the floating editor: Markdown notes in the real native editor (including heading/block subpaths), Canvas and Base files in their native editors, and images, PDFs, audio, and video in their native viewers.
