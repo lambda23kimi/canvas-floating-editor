@@ -1,0 +1,9 @@
+{
+	"id": "canvas-floating-editor",
+	"name": "Canvas Floating Editor",
+	"minAppVersion": "1.9.0",
+	"description": "Edit text, file, link and group canvas nodes in a floating native editor, opened from the node toolbar or context menu.",
+	"author": "lambda23kimi",
+	"isDesktopOnly": false,
+	"version": "1.0.0"
+}

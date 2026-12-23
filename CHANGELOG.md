@@ -1,0 +1,18 @@
+# Changelog
+
+## 1.0.0
+
+- File nodes now open in the floating editor: Markdown notes in the real native editor (including heading/block subpaths), Canvas and Base files in their native editors, and images, PDFs, audio, and video in their native viewers.
+- Link nodes: floating URL editor with validation and open-in-browser.
+- Group nodes: floating label and preset-color editor.
+- New command: "Open floating editor for selected canvas node".
+- New setting: file node opening mode (app default, Live Preview, source, reading).
+- Missing-file nodes show a clear message instead of failing silently.
+- Fixed native view layout inside the floating window for non-Markdown files.
+- UI language now follows the Obsidian app language automatically (English, Simplified/Traditional Chinese, Japanese, Korean, Spanish, French, German, Portuguese, Russian; English fallback), including toolbar tooltips, menus, command, settings, and notices.
+- Fixed Bases filter/sort/group/properties menus (and other native popovers) opening behind the floating window when editing a `.base` node.
+- Settings order is now width, height, then file node opening mode; the editor is focused on open.
+- Full mobile support with feature parity: on phones the editor is a native-style bottom sheet (full-bleed width, large top radius, grabber, centred title, raised circular buttons, seamless borderless editor surface, grouped form surfaces), safe-area and soft-keyboard aware, with touch resize, 44px touch targets, and long-press menu entry. Desktop appearance is unchanged.
+- Mobile open/close smoothness: the native editor mounts as the sheet slide-in settles instead of blocking it, focus waits for the slide so the soft keyboard does not fight the animation, visual-viewport updates are coalesced without relayouting the canvas behind the sheet, and content stays in place while the sheet slides down.
+- Mobile link/group forms are centred cards that track the visible area above the soft keyboard (previously bottom sheets the keyboard could cover completely); phone editor sheets likewise ride up above the keyboard. The text editor is pre-warmed at idle time and reused, so sheets open with content sooner.
+- Audit hardening: link URLs are allowlisted to http/https/mailto/tel; edits save to the node captured at open even if selection changes, with external-change conflict detection; clearing a group label/color now actually clears it; toolbar button survives multiple canvas tabs; rapid open/close and plugin disable leave no stray UI; settings values are validated.

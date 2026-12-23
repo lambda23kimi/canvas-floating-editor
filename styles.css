@@ -1,0 +1,728 @@
+/*
+Canvas Floating Editor Plugin Styles
+*/
+
+/* ─── Floating Editor Modal ──────────────────────────────────────────────── */
+
+.cfe-modal {
+	max-width: 90vw;
+	max-height: 85vh;
+	min-width: 200px;
+	min-height: 200px;
+	/* User-resizable via the bottom-right handle */
+	resize: both;
+	overflow: auto;
+}
+
+.cfe-modal .modal-content {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	height: 100%;
+}
+
+/* Editor size injected via CSS variables (settings.modalWidth/modalHeight) */
+.cfe-modal.modal {
+	width: var(--editor-width, 760px);
+	height: var(--editor-height, 560px);
+}
+
+/* Native MarkdownView editor container */
+.cfe-editor-container {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	overflow: hidden;
+	background: var(--background-primary);
+}
+
+.cfe-editor-container > * {
+	flex: 1;
+	min-height: 0;
+}
+
+/* Embedded view geometry: a detached leaf has no workspace layout */
+.cfe-editor-container .workspace-leaf-content {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+}
+
+/* Text nodes embed a bare editor: hide the empty-file view header.
+   File nodes keep the native header (mode toggle, view actions). */
+.cfe-kind-text .cfe-editor-container .view-header {
+	display: none;
+}
+
+/* Let the native view lay itself out: header on top, content fills rest.
+   (Absolute positioning here broke image/PDF/canvas/base views.) */
+.cfe-editor-container .view-content {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	height: auto;
+}
+
+.cfe-editor-container .workspace-leaf {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+}
+
+.cfe-editor-container .markdown-source-view,
+.cfe-editor-container .cm-editor {
+	height: 100%;
+}
+
+/* Fallback textarea (native editor failed to mount) */
+.cfe-fallback-textarea {
+	width: 100%;
+	height: 100%;
+	resize: none;
+	border: none;
+	outline: none;
+	box-shadow: none;
+	background: transparent;
+	font-family: var(--font-monospace);
+	font-size: var(--font-text-size);
+	line-height: 1.6;
+	padding: 12px;
+	color: var(--text-normal);
+}
+
+/* ─── Toolbar Button ─────────────────────────────────────────────────────── */
+
+.cfe-float-btn {
+	background: transparent;
+	box-shadow: none;
+	border: none;
+	cursor: pointer;
+	padding: 4px 6px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--text-muted);
+	border-radius: 4px;
+	transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.cfe-float-btn:hover {
+	color: var(--text-normal);
+	background-color: var(--background-modifier-hover);
+}
+
+.cfe-float-btn svg {
+	width: 16px;
+	height: 16px;
+}
+
+/* ─── Link / group forms ─────────────────────────────────────────────────── */
+
+.cfe-form {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 4px 2px;
+}
+
+.cfe-form-label {
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-semibold);
+	color: var(--text-muted);
+}
+
+.cfe-form-input {
+	width: 100%;
+}
+
+.cfe-form-error {
+	min-height: 1.2em;
+	font-size: var(--font-ui-small);
+	color: var(--text-error);
+}
+
+.cfe-form-row {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	padding-top: 4px;
+}
+
+.cfe-swatches {
+	display: flex;
+	gap: 8px;
+}
+
+.cfe-swatch {
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	border: 2px solid var(--background-modifier-border);
+	cursor: pointer;
+	padding: 0;
+}
+
+.cfe-swatch.is-selected {
+	border-color: var(--text-normal);
+	box-shadow: 0 0 0 2px var(--background-primary), 0 0 0 4px var(--text-normal);
+}
+
+.cfe-swatch-none {
+	background: transparent;
+	position: relative;
+}
+
+.cfe-swatches .cfe-swatch-1 { background-color: var(--canvas-color-1, var(--color-red)); }
+.cfe-swatches .cfe-swatch-2 { background-color: var(--canvas-color-2, var(--color-orange)); }
+.cfe-swatches .cfe-swatch-3 { background-color: var(--canvas-color-3, var(--color-yellow)); }
+.cfe-swatches .cfe-swatch-4 { background-color: var(--canvas-color-4, var(--color-green)); }
+.cfe-swatches .cfe-swatch-5 { background-color: var(--canvas-color-5, var(--color-cyan)); }
+.cfe-swatches .cfe-swatch-6 { background-color: var(--canvas-color-6, var(--color-purple)); }
+
+.cfe-missing-file {
+	padding: 24px;
+	color: var(--text-muted);
+	text-align: center;
+}
+
+/* Link/group modals are small forms, not full editors */
+.cfe-kind-link.modal,
+.cfe-kind-group.modal {
+	height: auto;
+	width: min(520px, 90vw);
+	min-height: 0;
+}
+
+/* ─── Native popovers above the floating modal ─────────────────────────────
+   Bases toolbar menus (filter/sort/group/properties/views), context menus,
+   link suggestions and hover popovers mount on <body> at --layer-popover
+   (30), below the modal layer (50), so opened from inside the floating
+   editor they would render behind it and be unusable. While the modal is
+   open (body.cfe-modal-open, set in main.ts), lift them to the menu layer.
+   The class is removed on close, so normal UI layering is untouched. */
+body.cfe-modal-open .menu,
+body.cfe-modal-open .popover,
+body.cfe-modal-open .suggestion-container {
+	z-index: var(--layer-menu, 65);
+}
+
+/* ─── Full-screen toggle ──────────────────────────────────────────────────── */
+
+.cfe-modal {
+	position: relative;
+}
+
+.cfe-fullscreen-btn {
+	position: absolute;
+	top: var(--size-4-2, 8px);
+	right: calc(var(--size-4-2, 8px) + 48px);
+	z-index: 3;
+}
+
+.cfe-modal.modal.cfe-fullscreen {
+	width: calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right));
+	height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+	max-width: 100vw;
+	max-height: 100dvh;
+	resize: none;
+	border-radius: 0;
+}
+
+.cfe-modal.modal.cfe-fullscreen.cfe-kind-link,
+.cfe-modal.modal.cfe-fullscreen.cfe-kind-group {
+	height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+	width: calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right));
+}
+
+/* ─── Mobile ────────────────────────────────────────────────────────────────
+   Same features as desktop; layout adapts to the phone/tablet viewport,
+   safe areas and the soft keyboard (visualViewport height in --cfe-vvh). */
+
+body.cfe-mobile .cfe-float-btn {
+	min-width: 44px;
+	min-height: 44px;
+}
+
+body.cfe-mobile .cfe-swatch {
+	width: 40px;
+	height: 40px;
+	min-width: 40px;
+	min-height: 40px;
+	flex: none;
+}
+
+body.cfe-mobile .cfe-form-row button {
+	min-height: 44px;
+	padding-inline: 16px;
+}
+
+body.cfe-mobile .cfe-form-input {
+	min-height: 44px;
+	font-size: 16px; /* prevents iOS focus zoom */
+}
+
+.cfe-mobile-modal {
+	max-width: calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));
+	max-height: calc(var(--cfe-vvh, 100dvh) - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+	resize: none;
+}
+
+.cfe-mobile-modal .modal-content {
+	padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Phone: near-full-screen editor, like native mobile modals. */
+@media (max-width: 600px) {
+	.cfe-modal.modal {
+		width: min(var(--editor-width, 760px), calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+		height: min(var(--editor-height, 560px), calc(var(--cfe-vvh, 100dvh) - 24px));
+		max-width: calc(100vw - 16px);
+		max-height: calc(var(--cfe-vvh, 100dvh) - 24px);
+	}
+
+	.cfe-kind-link.modal,
+	.cfe-kind-group.modal {
+		height: auto;
+		max-height: calc(var(--cfe-vvh, 100dvh) - 24px);
+		overflow-y: auto;
+	}
+}
+
+/* Soft keyboard open: shrink to the visible viewport so the editor and
+   the caret stay above the keyboard. */
+.cfe-modal.cfe-keyboard-open.cfe-kind-text,
+.cfe-modal.cfe-keyboard-open.cfe-kind-file {
+	height: calc(var(--cfe-vvh, 100dvh) - 16px);
+	max-height: calc(var(--cfe-vvh, 100dvh) - 16px);
+}
+
+/* Touch resize handle (CSS resize has no touch affordance). */
+.cfe-resize-handle {
+	display: none;
+}
+
+.cfe-mobile-modal .cfe-resize-handle {
+	display: block;
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	width: 40px;
+	height: 40px;
+	z-index: 3;
+	touch-action: none;
+	cursor: nwse-resize;
+	background:
+		linear-gradient(135deg, transparent 55%, var(--text-faint) 55%, var(--text-faint) 62%, transparent 62%),
+		linear-gradient(135deg, transparent 72%, var(--text-faint) 72%, var(--text-faint) 79%, transparent 79%);
+	border-bottom-right-radius: inherit;
+}
+
+.cfe-modal.cfe-fullscreen .cfe-resize-handle {
+	display: none;
+}
+
+/* Native mobile view header floats over the embedded file view; give the
+   content room so its first lines are not covered. */
+.cfe-mobile-modal.cfe-kind-file .cfe-editor-container {
+	padding-top: 52px;
+}
+
+/* ─── Mobile sheet design ───────────────────────────────────────────────────
+   Everything below is scoped to .cfe-mobile-modal / .cfe-phone-modal
+   (added only when Platform.isMobile / isPhone), so desktop rendering is
+   untouched. The language follows Obsidian's own mobile sheets (e.g. the
+   Bases display sheet): bottom-anchored, full-bleed width, large top
+   radius, grabber, centred title, raised circular header buttons, grouped
+   secondary surfaces, native CSS variables only. */
+
+/* Seamless editor surface: no desktop card-in-card border on mobile. */
+.cfe-mobile-modal .cfe-editor-container {
+	border: none;
+	border-radius: 0;
+	background: transparent;
+}
+
+.cfe-mobile-modal .modal-content {
+	padding: 0;
+	gap: 0;
+}
+
+/* Header: centred title clear of the circular close button. */
+.cfe-mobile-modal .modal-header {
+	position: relative;
+	min-height: 56px;
+	padding: 14px 62px 6px;
+}
+
+.cfe-mobile-modal .modal-title {
+	font-size: var(--font-ui-medium);
+	font-weight: var(--font-semibold);
+	text-align: center;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.cfe-mobile-modal .modal-header-button {
+	top: 10px;
+	right: 10px;
+}
+
+/* Embedded native view header: on mobile it floats (position: fixed) and
+   its pills cover the note text. Lay it out as a normal toolbar row
+   inside the sheet instead, keeping only the view actions (mode toggle,
+   more options) as a secondary pill; the sidebar toggle, nav arrows and
+   duplicate title have no meaning inside the floating editor. */
+.cfe-mobile-modal.cfe-kind-file .cfe-editor-container {
+	padding-top: 0;
+}
+
+.cfe-mobile-modal .cfe-editor-container .view-header {
+	position: relative;
+	flex: none;
+	height: 48px;
+	margin: 0;
+}
+
+/* Native mobile offsets the floating view header below the safe area
+   with a large top margin (~59px on iPhone). Inside the sheet the safe
+   area is already accounted for by the sheet placement, so that margin
+   is pure blank space under the sheet title. The native rule ties our
+   specificity and loads later, so this needs the stronger selector
+   (a plain `margin: 0` above loses the top side). */
+body.is-mobile .cfe-mobile-modal .cfe-editor-container .view-header {
+	margin-top: 0;
+	padding: 2px 12px;
+	background: transparent;
+	border-bottom: none;
+	box-shadow: none;
+}
+
+/* If the embedded view exposes no actions (native-interface builds may
+   render them outside the DOM), the empty toolbar row is blank space. */
+.cfe-mobile-modal .cfe-editor-container .view-header:not(:has(.view-action)) {
+	display: none;
+}
+
+.cfe-mobile-modal .cfe-editor-container .view-header-left,
+.cfe-mobile-modal .cfe-editor-container .view-header-nav-buttons,
+.cfe-mobile-modal .cfe-editor-container .view-header-title-container {
+	display: none;
+}
+
+.cfe-mobile-modal .cfe-editor-container .view-actions {
+	margin-left: auto;
+	padding: 2px;
+	border-radius: 999px;
+	background: var(--background-secondary);
+	box-shadow: none;
+}
+
+.cfe-mobile-modal .cfe-editor-container .view-actions .view-action {
+	width: 40px;
+	height: 40px;
+}
+
+/* The sheet header already shows the note name; drop the inline title. */
+.cfe-mobile-modal .inline-title {
+	display: none;
+}
+
+/* Comfortable mobile reading margins, no visible scrollbar. */
+.cfe-mobile-modal .markdown-source-view.mod-cm6 .cm-content {
+	padding-inline: 20px;
+}
+
+.cfe-mobile-modal .markdown-preview-view .markdown-preview-sizer {
+	padding-inline: 20px;
+}
+
+.cfe-mobile-modal .cm-scroller::-webkit-scrollbar,
+.cfe-mobile-modal .markdown-preview-view::-webkit-scrollbar {
+	width: 0;
+	height: 0;
+}
+
+/* Bases / canvas toolbars breathe at sheet width. */
+.cfe-mobile-modal .bases-toolbar {
+	padding-inline: 12px;
+}
+
+/* Forms: grouped secondary surfaces, large touch targets. */
+.cfe-mobile-modal .cfe-form {
+	gap: 10px;
+	padding: 8px 20px calc(20px + env(safe-area-inset-bottom));
+}
+
+.cfe-mobile-modal .cfe-form-label {
+	margin-left: 4px;
+	font-size: var(--font-ui-small);
+}
+
+.cfe-mobile-modal .cfe-form-input {
+	height: 52px;
+	padding-inline: 16px;
+	border: 1px solid transparent;
+	border-radius: var(--radius-l);
+	background: var(--background-secondary);
+	box-shadow: none;
+}
+
+.cfe-mobile-modal .cfe-form-input:focus {
+	border-color: var(--interactive-accent);
+	box-shadow: 0 0 0 2px var(--background-modifier-border-focus, transparent);
+}
+
+.cfe-mobile-modal .cfe-form-row {
+	gap: 10px;
+	padding-top: 6px;
+}
+
+.cfe-mobile-modal .cfe-form-row button {
+	flex: 1;
+	height: 50px;
+	border-radius: var(--radius-l);
+	font-size: var(--font-ui-medium);
+	font-weight: var(--font-semibold);
+}
+
+.cfe-mobile-modal .cfe-swatches {
+	justify-content: space-between;
+	padding-inline: 2px;
+}
+
+body.cfe-mobile .cfe-swatch {
+	width: 44px;
+	height: 44px;
+	min-width: 44px;
+	min-height: 44px;
+}
+
+.cfe-mobile-modal .cfe-missing-file {
+	padding: 40px 28px;
+	font-size: var(--font-ui-medium);
+}
+
+/* Touch resize affordance: a subtle diagonal pill, not desktop stripes. */
+.cfe-mobile-modal .cfe-resize-handle {
+	width: 44px;
+	height: 44px;
+	background: none;
+}
+
+.cfe-mobile-modal .cfe-resize-handle::after {
+	content: '';
+	position: absolute;
+	right: 9px;
+	bottom: 13px;
+	width: 22px;
+	height: 5px;
+	border-radius: 999px;
+	background: var(--text-faint);
+	opacity: 0.55;
+	transform: rotate(-45deg);
+}
+
+/* ─── Phone: bottom sheet ─────────────────────────────────────────────────── */
+
+.modal-container:has(> .cfe-phone-modal) {
+	align-items: flex-end;
+	justify-content: center;
+	padding: 0;
+}
+
+.cfe-modal.modal.cfe-phone-modal {
+	width: min(var(--editor-width, 760px), 100vw);
+	max-width: 100vw;
+	height: min(
+		var(--editor-height, 560px),
+		calc(var(--cfe-vvh, 100dvh) - env(safe-area-inset-top) - 8px)
+	);
+	max-height: calc(var(--cfe-vvh, 100dvh) - env(safe-area-inset-top) - 8px);
+	margin: 0;
+	border-radius: var(--modal-radius, 30px) var(--modal-radius, 30px) 0 0;
+}
+
+/* Grabber, like native mobile sheets. */
+.cfe-phone-modal .modal-header::before {
+	content: '';
+	position: absolute;
+	top: 7px;
+	left: 50%;
+	width: 38px;
+	height: 5px;
+	border-radius: 999px;
+	background: var(--background-modifier-border);
+	transform: translateX(-50%);
+}
+
+.cfe-phone-modal .modal-header {
+	padding-top: 20px;
+}
+
+.cfe-phone-modal .modal-header-button {
+	top: 16px;
+}
+
+/* Link/group forms are short sheets hugging the bottom edge. */
+.cfe-modal.modal.cfe-phone-modal.cfe-kind-link,
+.cfe-modal.modal.cfe-phone-modal.cfe-kind-group {
+	width: 100vw;
+	height: auto;
+	max-height: calc(var(--cfe-vvh, 100dvh) - env(safe-area-inset-top) - 8px);
+	overflow-y: auto;
+}
+
+/* Soft keyboard: sheet fills the visible viewport, still bottom-anchored. */
+.cfe-modal.cfe-phone-modal.cfe-keyboard-open.cfe-kind-text,
+.cfe-modal.cfe-phone-modal.cfe-keyboard-open.cfe-kind-file {
+	height: calc(var(--cfe-vvh, 100dvh) - env(safe-area-inset-top));
+	max-height: calc(var(--cfe-vvh, 100dvh) - env(safe-area-inset-top));
+}
+
+/* Landscape phone: compact header, sheet uses the full height. */
+@media (orientation: landscape) and (max-height: 500px) {
+	.cfe-modal.modal.cfe-phone-modal {
+		height: var(--cfe-vvh, 100dvh);
+		max-height: var(--cfe-vvh, 100dvh);
+		border-radius: var(--radius-l) var(--radius-l) 0 0;
+	}
+
+	.cfe-phone-modal .modal-header {
+		min-height: 48px;
+		padding-top: 12px;
+	}
+
+	.cfe-phone-modal .modal-header::before {
+		display: none;
+	}
+
+	.cfe-phone-modal .modal-header-button {
+		top: 6px;
+	}
+}
+
+/* Performance: the native modal shadow is three large blurred layers;
+   rasterising it for a full-screen sheet during the slide-in is wasted
+   work on a phone GPU (only the top edge is ever visible). One subtle
+   layer keeps the separation from the dimmed canvas. */
+.cfe-modal.modal.cfe-phone-modal {
+	box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.14);
+}
+
+/* Editor content mounts as the sheet settles (see main.ts); fade it in
+   on the compositor instead of popping. */
+@keyframes cfe-mobile-content-in {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+
+.cfe-mobile-modal .cfe-editor-container {
+	animation: cfe-mobile-content-in 140ms ease-out;
+}
+
+/* Tighten the sheet header stack. */
+.cfe-mobile-modal .cfe-editor-container .view-header {
+	height: 44px;
+	padding: 0 12px 2px;
+}
+
+.cfe-mobile-modal .markdown-source-view.mod-cm6 .cm-content {
+	padding-top: 6px;
+}
+
+.cfe-mobile-modal .markdown-preview-view .markdown-preview-sizer {
+	padding-top: 6px;
+}
+
+
+/* ─── Mobile centred forms + keyboard tracking ──────────────────────────────
+   Link/group are short forms: on mobile they are centred cards, not
+   bottom sheets. A bottom-anchored form sits exactly where the soft
+   keyboard lands and was completely hidden behind it on iPhone (the iOS
+   layout viewport does not shrink for the keyboard). The modal tracks
+   the visual viewport via --cfe-vv-shift (main.ts): forms stay centred
+   in the visible area above the keyboard, phone editor sheets ride up
+   by the keyboard inset. Transform-only, so following the keyboard
+   animation triggers no layout. */
+
+.modal-container:has(> .cfe-mobile-form) {
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+}
+
+.cfe-modal.modal.cfe-mobile-form.cfe-kind-link,
+.cfe-modal.modal.cfe-mobile-form.cfe-kind-group {
+	width: min(420px, calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+	max-width: calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right));
+	height: auto;
+	max-height: calc(var(--cfe-vvh, 100dvh) - env(safe-area-inset-top) - 32px);
+	margin: 0;
+	border-radius: 24px;
+	overflow-y: auto;
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+	transform: translateY(var(--cfe-vv-shift, 0px));
+}
+
+/* No grabber on a centred card; header back to normal card spacing. */
+.cfe-mobile-form .modal-header::before {
+	display: none;
+}
+
+.cfe-mobile-form .modal-header {
+	padding-top: 16px;
+}
+
+.cfe-mobile-form .modal-header-button {
+	top: 10px;
+}
+
+.cfe-mobile-form .cfe-form {
+	padding-bottom: 20px;
+}
+
+/* Native-modal-style enter: short scale/fade (the bottom-sheet slide-in
+   WAAPI animation is cancelled in main.ts for forms). */
+@keyframes cfe-form-enter {
+	from {
+		opacity: 0;
+		transform: translateY(calc(var(--cfe-vv-shift, 0px) + 10px)) scale(0.96);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(var(--cfe-vv-shift, 0px)) scale(1);
+	}
+}
+
+.cfe-mobile-form.cfe-form-enter {
+	animation: cfe-form-enter 220ms ease-out;
+}
+
+/* Phone editor sheets ride up above the keyboard instead of sliding
+   behind it (height already caps to --cfe-vvh). */
+.cfe-modal.modal.cfe-phone-modal:not(.cfe-mobile-form) {
+	transform: translateY(var(--cfe-vv-shift, 0px));
+}
+
+/* Landscape phone: centred form must fit the short visible height,
+   keyboard included; it scrolls internally if needed. */
+@media (orientation: landscape) and (max-height: 500px) {
+	.cfe-modal.modal.cfe-mobile-form {
+		max-height: calc(var(--cfe-vvh, 100dvh) - 16px);
+	}
+}
+
+/* A theme may add backdrop blur to the modal dim layer; full-screen
+   backdrop-filter over the canvas is one of the most expensive things
+   iOS WKWebView can composite during an animation. Keep the plain dim. */
+body.cfe-mobile .modal-container:has(> .cfe-mobile-modal) .modal-bg {
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+}
