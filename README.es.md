@@ -62,7 +62,7 @@ El complemento se ejecuta del todo en local: sin conexiones de red, sin telemetr
 
 ### Complementos comunitarios
 
-Cuando esté publicado: Ajustes → Complementos comunitarios → Explorar → busca "Canvas Floating Editor" → Instalar → Activar.
+Ajustes → Complementos comunitarios → Explorar → busca "Canvas Floating Editor" → Instalar → Activar.
 
 ### BRAT
 

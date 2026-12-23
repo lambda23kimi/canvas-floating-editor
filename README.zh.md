@@ -62,7 +62,7 @@
 
 ### 社区插件市场
 
-上架后：设置 → 第三方插件 → 浏览 → 搜索 "Canvas Floating Editor" → 安装 → 启用。
+设置 → 第三方插件 → 浏览 → 搜索 "Canvas Floating Editor" → 安装 → 启用。
 
 ### BRAT
 

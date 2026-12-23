@@ -62,7 +62,7 @@
 
 ### 社群外掛程式
 
-上架後：設定 → 第三方外掛程式 → 瀏覽 → 搜尋 "Canvas Floating Editor" → 安裝 → 啟用。
+設定 → 第三方外掛程式 → 瀏覽 → 搜尋 "Canvas Floating Editor" → 安裝 → 啟用。
 
 ### BRAT
 

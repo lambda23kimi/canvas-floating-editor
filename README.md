@@ -64,7 +64,7 @@ The plugin runs entirely locally: no network requests, no telemetry, no account,
 
 ### Community plugins
 
-Once listed: Settings → Community plugins → Browse → search "Canvas Floating Editor" → Install → Enable.
+Settings → Community plugins → Browse → search "Canvas Floating Editor" → Install → Enable.
 
 ### BRAT
 
