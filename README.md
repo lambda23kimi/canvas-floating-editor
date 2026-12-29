@@ -39,6 +39,7 @@ Select a single canvas node, then click **Floating edit** in the node toolbar, c
 - Drag the bottom-right corner to resize the window; the size is remembered (desktop)
 - Bases filter, sort, group and properties menus, link suggestions and context menus show above the floating window
 - The cursor is in the editor when the window opens
+- Pin the window and backdrop clicks or Esc will not close it; double-click the title bar to maximise or restore (desktop). Closing returns focus to the canvas with the node still selected
 - With multiple nodes selected, no editor opens
 - When the file a node points to cannot be found, you get a clear message instead of a silent failure
 - Unknown node fields written by other plugins are kept as they are

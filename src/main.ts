@@ -276,7 +276,7 @@ export default class CanvasFloatingEditorPlugin extends Plugin {
 
 	onunload() {
 		this.unloaded = true;
-		this.activeModal?.close();
+		this.activeModal?.forceClose();
 		this.activeModal = null;
 		try { this.pooledLeaf?.detach(); } catch { /* ignore */ }
 		this.pooledLeaf = null;
@@ -890,6 +890,16 @@ class FloatingEditorModal extends Modal {
 	viewportShift = 0;
 	viewportHandler: (() => void) | null = null;
 	fullscreenBtn: HTMLElement | null = null;
+	pinBtn: HTMLElement | null = null;
+	/** Pinned: backdrop clicks and Esc no longer close the modal. */
+	pinned = false;
+	/** Capture-phase guards enforcing the pinned state; removed on close. */
+	pinKeyHandler: ((e: KeyboardEvent) => void) | null = null;
+	pinBackdropHandler: ((e: MouseEvent) => void) | null = null;
+	/** Set by explicit close paths (close button, Done, unload). */
+	allowClose = false;
+	/** Element focused before the modal opened (usually the canvas). */
+	returnFocusEl: HTMLElement | null = null;
 	/** rAF handle coalescing visualViewport updates (mobile keyboard). */
 	viewportRaf: number | null = null;
 	/** Last style attribute written, to skip no-op style writes. */
@@ -903,6 +913,10 @@ class FloatingEditorModal extends Modal {
 		this.ctx = ctx;
 		this.nodeEl = nodeEl;
 		this.nodeData = normalizeNodeData(safeGetData(ctx.canvasNode) ?? {});
+		const active = nodeEl?.ownerDocument.activeElement;
+		this.returnFocusEl = active && active !== nodeEl?.ownerDocument.body
+			? (active as HTMLElement)
+			: null;
 	}
 
 	/** The document/window this modal actually opened in (1.16 multi-doc). */
@@ -969,6 +983,11 @@ class FloatingEditorModal extends Modal {
 		}
 		this.setTitle(this.titleForNode());
 		this.addFullscreenButton();
+		this.addPinButton();
+		this.modalEl.querySelector('.modal-close-button')
+			?.addEventListener('click', () => { this.allowClose = true; }, true);
+		this.installPinGuards();
+		this.installTitleDoubleClick();
 		if (Platform.isMobile && (this.nodeType === 'text' || this.nodeType === 'file')) {
 			this.addTouchResizeHandle();
 		}
@@ -1235,8 +1254,34 @@ class FloatingEditorModal extends Modal {
 		}
 	}
 
+	/**
+	 * While pinned, implicit closes (Esc, backdrop click — both funnel
+	 * through Modal.close()) are ignored. Explicit paths call
+	 * forceClose() instead. Intercepting here rather than on keydown:
+	 * Obsidian's keymap handlers registered on window before us, so a
+	 * capture listener cannot reliably pre-empt Esc.
+	 */
+	override close() {
+		if (this.pinned && !this.allowClose) return;
+		super.close();
+	}
+
+	/** Explicit close that works even while pinned. */
+	forceClose() {
+		this.allowClose = true;
+		super.close();
+	}
+
 	onClose() {
 		this.closed = true;
+		if (this.pinKeyHandler) {
+			this.ownerWin.removeEventListener('keydown', this.pinKeyHandler, true);
+			this.pinKeyHandler = null;
+		}
+		if (this.pinBackdropHandler && this.modalContainerEl) {
+			this.modalContainerEl.removeEventListener('click', this.pinBackdropHandler, true);
+			this.pinBackdropHandler = null;
+		}
 		this.ownerDoc.body.removeClass('cfe-modal-open');
 		this.modalContainerEl?.removeClasses([
 			'cfe-container-mobile',
@@ -1312,9 +1357,7 @@ class FloatingEditorModal extends Modal {
 			contentElEmpty(this);
 		}
 		this.plugin.clearActiveModal(this);
-		// Return focus to the canvas so keyboard flow continues where it left.
-		const wrapper = this.nodeEl?.closest<HTMLElement>('.canvas-wrapper');
-		if (wrapper?.isConnected) wrapper.focus();
+		this.restoreCanvasFocus();
 	}
 
 	/**
@@ -1443,17 +1486,128 @@ class FloatingEditorModal extends Modal {
 		this.fullscreenBtn = btn;
 		btn.addEventListener('click', (e) => {
 			e.stopPropagation();
-			const on = !this.modalEl.hasClass('cfe-fullscreen');
-			this.modalEl.toggleClass('cfe-fullscreen', on);
-			setIcon(btn, on ? 'minimize-2' : 'maximize-2');
-			btn.setAttribute(
+			this.toggleFullscreen();
+		});
+	}
+
+	/** Toggle the full-screen (maximised) shape; shared by button + title. */
+	toggleFullscreen() {
+		if (Platform.isMobile) return;
+		const on = !this.modalEl.hasClass('cfe-fullscreen');
+		this.modalEl.toggleClass('cfe-fullscreen', on);
+		if (this.fullscreenBtn) {
+			setIcon(this.fullscreenBtn, on ? 'minimize-2' : 'maximize-2');
+			this.fullscreenBtn.setAttribute(
 				'aria-label',
 				this.plugin.t(on ? 'exitFullscreen' : 'fullscreen'),
 			);
-			this.ownerWin.setTimeout(() => {
-				if (!this.closed) this.ownerWin.dispatchEvent(new this.ownerWin.Event('resize'));
-			}, 50);
+		}
+		this.ownerWin.setTimeout(() => {
+			if (!this.closed) this.ownerWin.dispatchEvent(new this.ownerWin.Event('resize'));
+		}, 50);
+	}
+
+	/**
+	 * Pin toggle: while pinned, backdrop clicks and Esc do not close the
+	 * editor, so a stray click on the canvas behind it cannot lose the
+	 * editing session. The close button (and unpinning) still close it.
+	 */
+	addPinButton() {
+		const btn = this.modalEl.createEl('button', {
+			cls: 'clickable-icon cfe-pin-btn',
+			attr: {
+				'aria-label': this.plugin.t('pin'),
+				'aria-pressed': 'false',
+			},
 		});
+		setIcon(btn, 'pin');
+		this.pinBtn = btn;
+		btn.addEventListener('click', (e) => {
+			e.stopPropagation();
+			this.pinned = !this.pinned;
+			this.modalEl.toggleClass('cfe-pinned', this.pinned);
+			btn.toggleClass('is-active', this.pinned);
+			btn.setAttribute('aria-pressed', String(this.pinned));
+			btn.setAttribute('aria-label', this.plugin.t(this.pinned ? 'unpin' : 'pin'));
+		});
+	}
+
+	/**
+	 * Capture-phase guards for the pinned state. Esc still reaches native
+	 * popovers/menus/suggestions first (they close themselves); only the
+	 * modal's own Esc-to-close is swallowed while pinned.
+	 */
+	installPinGuards() {
+		this.pinKeyHandler = (e: KeyboardEvent) => {
+			if (!this.pinned || e.key !== 'Escape') return;
+			const popoverOpen = this.ownerDoc.querySelector(
+				'.menu, .popover, .suggestion-container',
+			);
+			if (popoverOpen) return;
+			e.preventDefault();
+			e.stopPropagation();
+			e.stopImmediatePropagation();
+		};
+		// Window capture runs before Obsidian's keymap scope handlers
+		// (document-level capture loses to them: they registered first).
+		this.ownerWin.addEventListener('keydown', this.pinKeyHandler, true);
+		if (this.modalContainerEl) {
+			this.pinBackdropHandler = (e: MouseEvent) => {
+				if (!this.pinned) return;
+				const target = e.target as HTMLElement | null;
+				if (target === this.modalContainerEl || target?.hasClass('modal-bg')) {
+					e.preventDefault();
+					e.stopPropagation();
+				}
+			};
+			this.modalContainerEl.addEventListener('click', this.pinBackdropHandler, true);
+		}
+	}
+
+	/** Double-clicking the title bar maximises/restores, like a window. */
+	installTitleDoubleClick() {
+		if (Platform.isMobile) return;
+		const header = this.modalEl.querySelector('.modal-header');
+		header?.addEventListener('dblclick', (e: Event) => {
+			const target = e.target as HTMLElement | null;
+			if (target?.closest('button')) return;
+			e.preventDefault();
+			this.toggleFullscreen();
+		});
+	}
+
+	/**
+	 * Return focus to the canvas exactly where editing started: the node
+	 * is re-selected and the canvas wrapper focused, so keyboard flow
+	 * (arrows, Enter, Esc) continues on the same node after closing —
+	 * including Esc-to-close, where the modal teardown would otherwise
+	 * leave focus on <body>. Deferred a frame because Obsidian restores
+	 * focus to the previously focused element during modal teardown.
+	 */
+	restoreCanvasFocus() {
+		const restore = () => {
+			const node = this.ctx.canvasNode;
+			const selection = this.ctx.canvas?.selection;
+			if (node && selection && typeof selection.add === 'function') {
+				try {
+					if (typeof selection.clear === 'function') selection.clear();
+					selection.add(node);
+				} catch { /* runtime shape changed; focus alone still helps */ }
+			}
+			const wrapper = this.nodeEl?.closest<HTMLElement>('.canvas-wrapper');
+			if (wrapper?.isConnected) {
+				wrapper.focus({ preventScroll: true });
+			} else if (this.returnFocusEl?.isConnected) {
+				this.returnFocusEl.focus({ preventScroll: true });
+			}
+		};
+		restore();
+		this.ownerWin.requestAnimationFrame(restore);
+		// Modal teardown can still steal focus a beat later (observed:
+		// focus landing on a stray button after Esc), so re-assert once
+		// the close animation has settled — unless the user has already
+		// moved focus somewhere deliberate in the meantime.
+		this.ownerWin.setTimeout(restore, 150);
 	}
 
 	/**
@@ -1653,14 +1807,14 @@ class FloatingEditorModal extends Modal {
 		};
 		input.addEventListener('input', validate);
 		input.addEventListener('keydown', (e) => {
-			if (e.key === 'Enter' && validate()) this.close();
+			if (e.key === 'Enter' && validate()) this.forceClose();
 		});
 		openBtn.addEventListener('click', () => {
 			const result = validateLinkUrl(input.value);
 			if (result.ok) this.ownerWin.open(result.url, '_blank', 'noopener');
 		});
 		doneBtn.addEventListener('click', () => {
-			if (validate()) this.close();
+			if (validate()) this.forceClose();
 			else input.focus();
 		});
 		validate();
@@ -1720,7 +1874,7 @@ class FloatingEditorModal extends Modal {
 
 		const row = wrap.createDiv('cfe-form-row');
 		const doneBtn = row.createEl('button', { cls: 'mod-cta', text: this.plugin.t('done') });
-		doneBtn.addEventListener('click', () => this.close());
+		doneBtn.addEventListener('click', () => this.forceClose());
 
 		const queuePatch = () => {
 			const label = input.value;
@@ -1732,7 +1886,7 @@ class FloatingEditorModal extends Modal {
 		};
 		input.addEventListener('input', queuePatch);
 		input.addEventListener('keydown', (e) => {
-			if (e.key === 'Enter') this.close();
+			if (e.key === 'Enter') this.forceClose();
 		});
 		// Cursor at end, not select-all: one stray keystroke must not wipe
 		// the label (autosave would persist the damage immediately).

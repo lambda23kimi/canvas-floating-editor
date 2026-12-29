@@ -212,7 +212,7 @@ body.cfe-modal-open .suggestion-container {
 	z-index: var(--layer-menu, 65);
 }
 
-/* ─── Full-screen toggle ──────────────────────────────────────────────────── */
+/* ─── Full-screen / pin toggles ───────────────────────────────────────────── */
 
 .cfe-modal {
 	position: relative;
@@ -223,6 +223,31 @@ body.cfe-modal-open .suggestion-container {
 	top: var(--size-4-2, 8px);
 	right: calc(var(--size-4-2, 8px) + 48px);
 	z-index: 3;
+}
+
+/* Pin sits left of the full-screen button on desktop; on mobile there is
+   no full-screen button, so it takes that slot next to the close button. */
+.cfe-pin-btn {
+	position: absolute;
+	top: var(--size-4-2, 8px);
+	right: calc(var(--size-4-2, 8px) + 88px);
+	z-index: 3;
+}
+
+.cfe-mobile-modal .cfe-pin-btn {
+	right: calc(var(--size-4-2, 8px) + 48px);
+	min-width: 44px;
+	min-height: 44px;
+}
+
+.cfe-pin-btn.is-active {
+	color: var(--text-accent);
+	background-color: var(--background-modifier-hover);
+}
+
+/* Pinned: a quiet accent edge so the state reads at a glance. */
+.cfe-modal.cfe-pinned {
+	box-shadow: 0 0 0 1px var(--interactive-accent), var(--shadow-l);
 }
 
 .cfe-modal.modal.cfe-fullscreen {

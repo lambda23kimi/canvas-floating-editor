@@ -37,6 +37,7 @@ Selecciona un solo nodo del lienzo y haz clic en **Edición flotante** en la bar
 - Arrastra la esquina inferior derecha para cambiar el tamaño; se recuerda (escritorio)
 - Los menús de filtro, orden, grupo y propiedades de Bases, las sugerencias de enlaces y los menús contextuales se muestran por encima de la ventana flotante
 - Al abrir la ventana, el cursor ya está en el editor
+- Fija la ventana y ni el clic en el fondo ni Esc la cerrarán; doble clic en la barra de título para maximizar o restaurar (escritorio). Al cerrar, el foco vuelve al lienzo con el nodo seleccionado
 - Con varios nodos seleccionados no se abre el editor
 - Si no se encuentra el archivo al que apunta un nodo, verás un mensaje claro en lugar de un fallo silencioso
 - Los campos desconocidos del nodo escritos por otros complementos se conservan tal cual

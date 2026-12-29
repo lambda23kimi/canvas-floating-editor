@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3
+
+- Pin the floating editor: while pinned, clicking the backdrop or pressing Esc no longer closes it, so a stray click on the canvas behind it cannot end the editing session. The close button still closes it.
+- Double-click the title bar to maximise the floating editor, and double-click again to restore it (desktop).
+- Closing the editor — Esc included — returns focus to the canvas with the same node re-selected, so keyboard flow continues where it left off.
+
 ## 1.0.2
 
 - Addressed the Obsidian community directory review feedback: removed all CSS `:has()` selectors from `styles.css` (mobile sheet/form container alignment, backdrop-blur suppression, and the empty embedded-view toolbar row now use state classes set from TypeScript, with identical appearance and behaviour), and release assets now carry GitHub artifact attestations (build provenance for `main.js`, `manifest.json`, and `styles.css`).
